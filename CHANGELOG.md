@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-08
+
+### Added
+- Test run (`$testRun`, `$testRunProducts`, `$testRunMaxProducts`) to limit the run to a few products and log every planned change.
+- Safety thresholds (`$grantThreshold`, `$revokeThreshold`): the run is blocked when the number of planned grants or revokes reaches the threshold (with `$dryRun = $true` only a warning is logged).
+- `$onlyEnabledProducts` and `$checkProductActions` settings.
+- Check that the Entra ID connection settings are configured before the run starts.
+
+### Changed
+- Restructured to the standard task layout: a single try/catch with an action message, `Write-StatusMessage` and `Write-SummaryMessage` logging, and one result message (Success, Warning or Failed).
+- Performance: users, groups and productassignments are resolved in memory with hashtables instead of repeated `Where-Object` filters, and the members are only queried for the Entra ID groups of the products in scope.
+- `$dryRun` now defaults to `$true`. Set it to `$false` to actually grant and revoke productassignments.
+- Errors are always logged (not only with verbose logging). Entra ID (Microsoft Graph) errors now show the message of the error.
+- The SKU prefix and group are validated per product. Products with an invalid SKU are skipped instead of failing the whole task.
+
+### Fixed
+- Products without an existing Entra ID group are skipped, so productassignments are never revoked because of a missing group.
+- Soft-deleted HelloID users and returned productassignments are ignored.
+- Duplicate dry-run status messages (the second message is now the summary).
 ## [2.2.0] - 2026-11-23
 
 ### Changed
