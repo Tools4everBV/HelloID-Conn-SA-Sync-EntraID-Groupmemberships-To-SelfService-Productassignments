@@ -125,6 +125,9 @@ $fileContentBytes = [System.IO.File]::ReadAllBytes("$pfxPath")
 | $helloIDUserCorrelationProperty | String value of name of the property of HelloID users to match to Entra ID users | The default value is `userName`. When using userAttributes, use `userAttributes_<attributename>` |
 | $commentRequired | Set to `$true` if comment is configured as required | The default value is `$false` |
 ## Remarks
+- If multiple HelloID users have the same value for the correlation property, only the first one is used. Make sure the correlation value is unique per HelloID user.
+- Deleted HelloID users are ignored. Their existing productassignments are no longer matched to a group membership and are revoked.
+- Only enabled products are synchronized by default ($onlyEnabledProducts). Productassignments of disabled products are neither granted nor revoked.
 - The Productassignments are granted and revoked. Make sure your configuration is correct to avoid unwanted revokes. Start with $dryRun = $true and $testRun = $true
 - Products without an existing Entra ID group (based on the id in the product SKU) are skipped, so no productassignments are revoked for them. The same applies when the members of a group cannot be queried (the task is then reported as failed, all other products are still processed)
 - Deleted HelloID users and productassignments that have already been returned are ignored
